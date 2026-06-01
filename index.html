@@ -381,9 +381,9 @@ footer{border-top:1px solid rgba(255,255,255,.06);margin-top:6px}
   </section>
 
   <section class="copy" id="copy">
-    <div class="cd-label">Despegamos en · regístrate y sé el primero</div>
+    <div class="cd-label">Despegamos en <b style="color:var(--gold-hi)">60 días hábiles</b> · regístrate y sé el primero</div>
     <div class="countdown" id="cd">
-      <div class="unit"><div class="n" id="d">00</div><div class="l">Días</div></div>
+      <div class="unit"><div class="n" id="d">00</div><div class="l">Días háb.</div></div>
       <div class="unit"><div class="n" id="h">00</div><div class="l">Horas</div></div>
       <div class="unit"><div class="n" id="m">00</div><div class="l">Min</div></div>
       <div class="unit"><div class="n" id="s">00</div><div class="l">Seg</div></div>
@@ -470,11 +470,15 @@ footer{border-top:1px solid rgba(255,255,255,.06);margin-top:6px}
   setTimeout(drawLinks,500);
   addEventListener('resize',function(){clearTimeout(window._rt);window._rt=setTimeout(drawLinks,150);});
 
-  /* countdown */
-  var target=Date.now()+((47*24*3600)+(8*3600)+(42*60)+17)*1000;
+  /* countdown — target = 60 business days from Jun 1, 2026 → Mon Aug 24, 2026 09:00 local */
+  var target=new Date(2026,7,24,9,0,0).getTime();
   function pad(n){return (n<10?'0':'')+n;}
-  function tick(){var diff=Math.max(0,target-Date.now()),sec=Math.floor(diff/1000);
-    d.textContent=pad(Math.floor(sec/86400));h.textContent=pad(Math.floor(sec%86400/3600));
+  function busDays(from,to){ if(to<=from) return 0;
+    var a=new Date(from), b=new Date(to); a.setHours(0,0,0,0); b.setHours(0,0,0,0);
+    var n=0; while(a<b){ a.setDate(a.getDate()+1); var w=a.getDay(); if(w!==0&&w!==6) n++; } return n;}
+  function tick(){var now=Date.now(),diff=Math.max(0,target-now),sec=Math.floor(diff/1000);
+    d.textContent=pad(busDays(now,target));
+    h.textContent=pad(Math.floor(sec%86400/3600));
     m.textContent=pad(Math.floor(sec%3600/60));s.textContent=pad(sec%60);
     if(!reduce){s.classList.remove('tick');void s.offsetWidth;s.classList.add('tick');}}
   var d=document.getElementById('d'),h=document.getElementById('h'),m=document.getElementById('m'),s=document.getElementById('s');
